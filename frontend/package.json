@@ -1,0 +1,28 @@
+{
+  "name": "signalk-cloud-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "SignalK Cloud web client \u2014 live boat dashboard, auth, and subscription UI.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-amplify/auth": "^6.3.7",
+    "@aws-amplify/core": "^6.3.3",
+    "mqtt": "^5.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.4.5",
+    "vite": "^5.3.1"
+  }
+}
