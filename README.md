@@ -31,18 +31,20 @@ SignalK Cloud allows boat owners and organizations to:
                                       │                                     │
                                       ▼                                     ▼
                                ┌─────────────┐                       ┌─────────────┐
-                               │  REST API   │                       │  WebSocket  │
-                               │  (Fargate)  │                       │  Clients    │
-                               └──────┬──────┘                       └─────────────┘
-                                      │
-                                      ▼
-                               ┌─────────────┐
-                               │   React     │
+                               │  REST API   │                       │   Browser   │
+                               │  (Fargate)  │                       │ (MQTT/WSS,  │
+                               └──────┬──────┘                       │   direct)   │
+                                      │                               └──────┬──────┘
+                                      ▼                                      │
+                               ┌─────────────┐                              │
+                               │   React     │◀─────────────────────────────┘
                                │   Frontend  │
                                └─────────────┘
 ```
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed system design.
+Live data is delivered by the browser subscribing directly to IoT Core over
+MQTT-over-WSS (Cognito Identity Pool credentials) — it never goes through the
+REST API. See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed system design.
 
 ## Tech Stack
 
