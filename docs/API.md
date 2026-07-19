@@ -441,7 +441,9 @@ Stripe-Signature: t=1234567890,v1=...
 
 ## Live Data (WebSocket)
 
-For real-time sensor data, connect via WebSocket to IoT Core.
+For real-time sensor data, connect via WebSocket to IoT Core. This is the
+adopted approach for live delivery (see [ARCHITECTURE.md](../ARCHITECTURE.md#live-data-delivery-browser--iot-core));
+there is no app-hosted WebSocket server — clients connect straight to IoT Core.
 
 ### Connection
 

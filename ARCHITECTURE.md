@@ -14,42 +14,38 @@ This document describes the system architecture of SignalK Cloud.
 
 ## Overview
 
-SignalK Cloud is designed as a cloud-native, multi-tenant SaaS platform for boat monitoring. The system ingests real-time sensor data from boats, processes it, and serves it to users via REST APIs and WebSocket streams.
+SignalK Cloud is designed as a cloud-native, multi-tenant SaaS platform for boat monitoring. The system ingests real-time sensor data from boats, processes it, and serves it to users via REST APIs for entity/historical data. **Live sensor data bypasses the app entirely**: browsers subscribe directly to AWS IoT Core over MQTT-over-WSS, authenticated with temporary credentials from a Cognito Identity Pool. See [Live Data Delivery](#live-data-delivery-browser--iot-core) for why, and the client auth path.
 
 ### High-Level Architecture
 
+Ingestion path — boat data flows in, gets processed, and is republished:
+
 ```
-                                    ┌─────────────────────────────────────────┐
-                                    │              AWS Cloud                   │
-┌──────────────┐                    │                                         │
-│              │   MQTT/TLS         │  ┌─────────────┐    ┌───────────────┐  │
-│  Boat with   │───────────────────────▶│  IoT Core   │───▶│   Processor   │  │
-│  SignalK     │   Per-boat certs   │  │  (MQTT)     │    │   (Fargate)   │  │
-│              │                    │  └─────────────┘    └───────┬───────┘  │
-└──────────────┘                    │                             │          │
-                                    │         ┌───────────────────┼─────┐    │
-                                    │         │                   │     │    │
-                                    │         ▼                   ▼     ▼    │
-┌──────────────┐                    │  ┌───────────┐  ┌───────────┐  ┌────┐ │
-│   Browser    │   HTTPS            │  │ DynamoDB  │  │TimeStream │  │IoT │ │
-│   (React)    │◀──────────────────────│ (Entities)│  │(Sensors)  │  │Core│ │
-└──────────────┘                    │  └───────────┘  └───────────┘  └──┬─┘ │
-       │                            │         ▲                         │    │
-       │                            │         │                         │    │
-       │      ┌─────────────────────│─────────┴─────────────────────────┘    │
-       │      │                     │                                        │
-       │      ▼                     │                                        │
-       │  ┌───────────┐             │  ┌─────────────┐                       │
-       └─▶│    ALB    │─────────────│─▶│  REST API   │                       │
-          └───────────┘             │  │  (Fargate)  │                       │
-                                    │  └─────────────┘                       │
-       WebSocket                    │                                        │
-       (live data)                  │  ┌─────────────┐                       │
-       ◀────────────────────────────│──│  Cognito    │                       │
-                                    │  │  (Auth)     │                       │
-                                    │  └─────────────┘                       │
-                                    │                                        │
-                                    └────────────────────────────────────────┘
+┌──────────────┐   MQTT/TLS         ┌─────────────┐   raw/{path}   ┌───────────────┐
+│  Boat with   │───────────────────▶│  IoT Core   │───────────────▶│   Processor   │
+│  SignalK     │   Per-boat certs   │   (MQTT)    │                │   (Fargate)   │
+└──────────────┘                    └──────▲──────┘                └───────┬───────┘
+                                            │                               │
+                                            │ live/{path}       ┌───────────┼───────────┐
+                                            └───────────────────┤           ▼           ▼
+                                                                 │    ┌───────────┐┌───────────┐
+                                                                 │    │ DynamoDB  ││TimeStream │
+                                                                 │    └───────────┘└───────────┘
+```
+
+Browser path — two independent connections, entities/history via REST, live data direct to IoT Core:
+
+```
+┌──────────────┐   HTTPS            ┌───────────┐        ┌─────────────┐    ┌─────────────┐
+│              │───────────────────▶│    ALB    │───────▶│  REST API   │───▶│  DynamoDB / │
+│   Browser    │◀───────────────────│           │        │  (Fargate)  │    │  TimeStream  │
+│   (React)    │                    └───────────┘        └─────────────┘    └─────────────┘
+│              │
+│              │   MQTT/WSS — direct to the IoT Core box above (never touches
+│              │◀──────────────────  ALB / REST API). Authenticated with a
+│              │   Cognito Identity Pool's temporary AWS credentials, not the
+│              │   REST API's Cognito User Pool JWT.
+└──────────────┘
 ```
 
 ## Hexagonal Architecture
@@ -296,7 +292,9 @@ signalk-bootstrap/
 
 6. IoTCoreRealtimePublisher publishes processed data
    Topic: boats/{boatId}/live/{path}
-   - Frontend WebSocket clients subscribe here
+   - Browser clients subscribe directly to this topic over MQTT-over-WSS
+     (see Live Data Delivery under Security) — the app backend is not
+     in this path; the `RealtimePublisher` port has no WebSocket adapter
 ```
 
 ### Sensor Filtering Policies
@@ -438,6 +436,34 @@ private static final Map<String, FilterPolicy> FILTER_POLICIES = Map.of(
      │                      │
      │  Policy allows ✓     │
 ```
+
+### Live Data Delivery (Browser → IoT Core)
+
+**Decision:** live sensor data is delivered by having browsers subscribe
+directly to AWS IoT Core over MQTT-over-WSS, not via an app-hosted WebSocket
+server. This was decided in gap-analysis issue #5 ("WebSocket plan vs. MQTT
+re-publish"): Option 1, accept MQTT, was chosen over adding a WebSocket
+adapter fronting `RealtimePublisher`, because IoT Core already handles
+connection fan-out and fits the existing per-boat topic model — an
+app-hosted WebSocket would mean running (and paying for, and scaling) a
+stateful connection layer that duplicates what IoT Core already does.
+
+**Client auth path:**
+
+1. User authenticates against the Cognito **User Pool** (JWT), same as REST API.
+2. The ID token is federated into the Cognito **Identity Pool**, which vends
+   temporary AWS credentials via `sts:AssumeRoleWithWebIdentity`.
+3. Those credentials SigV4-sign a WebSocket connection straight to the IoT
+   Core MQTT endpoint (`frontend/src/services/mqttService.ts`).
+4. The authenticated IAM role's policy (`terraform/modules/cognito/main.tf`)
+   grants `iot:Connect` / `iot:Subscribe` / `iot:Receive` scoped to
+   `boats/*/live/*`.
+
+> **Known gap:** the policy above scopes by topic shape (`boats/*/live/*`),
+> not by tenant or boat ownership — any authenticated user can currently
+> subscribe to any boat's live topic. Per-boat/per-tenant scoping (e.g. IoT
+> policy variables keyed off a custom Cognito attribute, or per-boat dynamic
+> policies) is not yet implemented.
 
 ### Authorization Matrix
 
