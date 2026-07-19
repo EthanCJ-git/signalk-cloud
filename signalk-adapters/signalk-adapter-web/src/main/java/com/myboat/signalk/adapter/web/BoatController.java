@@ -1,5 +1,6 @@
 package com.myboat.signalk.adapter.web;
 
+import com.myboat.signalk.application.auth.UserPrincipal;
 import com.myboat.signalk.application.usecase.*;
 import com.myboat.signalk.domain.model.boat.Boat;
 import com.myboat.signalk.domain.model.boat.BoatCredentials;
@@ -46,6 +47,7 @@ public class BoatController {
 
         RegisterBoatUseCase.Output result = registerBoatUseCase.execute(
                 new RegisterBoatUseCase.Input(
+                        principal.userId(),
                         principal.tenantId(),
                         request.name(),
                         request.serialNumber()

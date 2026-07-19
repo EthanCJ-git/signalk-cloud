@@ -1,5 +1,6 @@
 package com.myboat.signalk.adapter.web;
 
+import com.myboat.signalk.application.auth.UserPrincipal;
 import com.myboat.signalk.application.usecase.*;
 import com.myboat.signalk.domain.service.SubscriptionService;
 import org.springframework.http.ResponseEntity;

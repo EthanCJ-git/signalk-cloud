@@ -139,6 +139,17 @@
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <configuration>
+                        <!-- Mockito's bundled ByteBuddy doesn't yet officially support
+                             JDK versions newer than what it was released against; this
+                             flag lets it proceed anyway when mocking concrete classes
+                             (e.g. Spring's @MockBean) on a newer JDK. -->
+                        <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    </configuration>
+                </plugin>
             </plugins>
         </pluginManagement>
     </build>
