@@ -1,0 +1,36 @@
+# Local development profile - connects to AWS dev environment
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  
+  iot:
+    endpoint: ${AWS_IOT_ENDPOINT}
+    thing-type-name: signalk-cloud-dev-boat
+    boat-policy-name: signalk-cloud-dev-boat-policy
+    root-ca-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/AmazonRootCA1.pem
+    mqtt:
+      endpoint: ${AWS_IOT_ENDPOINT}
+      client-id: signalk-cloud-local-${random.uuid}
+      certificate-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/certificate.pem
+      private-key-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/private-key.pem
+
+  timestream:
+    database: signalk_cloud_dev_boatdata
+    table: sensors
+
+  dynamodb:
+    organizations-table: signalk-cloud-dev-organizations
+    organization-members-table: signalk-cloud-dev-organization-members
+    boats-table: signalk-cloud-dev-boats
+
+  cognito:
+    user-pool-id: ${COGNITO_USER_POOL_ID}
+    client-id: ${COGNITO_CLIENT_ID}
+    identity-pool-id: ${COGNITO_IDENTITY_POOL_ID}
+
+logging:
+  level:
+    com.myboat: DEBUG
+    software.amazon.awssdk: INFO
+    # Enable MQTT debug logging
+    software.amazon.awssdk.crt: DEBUG

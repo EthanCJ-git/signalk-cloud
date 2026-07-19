@@ -1,0 +1,22 @@
+# AWS dev environment profile (for ECS deployment)
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  
+  iot:
+    endpoint: ${AWS_IOT_ENDPOINT}
+    thing-type-name: signalk-cloud-dev-boat
+    boat-policy-name: signalk-cloud-dev-boat-policy
+    mqtt:
+      endpoint: ${AWS_IOT_ENDPOINT}
+      client-id: signalk-cloud-dev-processor-${HOSTNAME:unknown}
+      # Certs loaded from Secrets Manager in ECS
+
+  timestream:
+    database: ${AWS_TIMESTREAM_DATABASE:signalk_cloud_dev_boatdata}
+    table: ${AWS_TIMESTREAM_TABLE:sensors}
+
+logging:
+  level:
+    com.myboat: DEBUG
+    software.amazon.awssdk: INFO
