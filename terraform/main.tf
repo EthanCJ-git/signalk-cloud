@@ -1,0 +1,105 @@
+provider "aws" {
+  region = var.aws_region
+
+  default_tags {
+    tags = merge(var.tags, {
+      Project     = var.project_name
+      Environment = var.environment
+      ManagedBy   = "terraform"
+    })
+  }
+}
+
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+locals {
+  name_prefix = "${var.project_name}-${var.environment}"
+  account_id  = data.aws_caller_identity.current.account_id
+  region      = data.aws_region.current.name
+}
+
+# Networking
+module "networking" {
+  source = "./modules/networking"
+
+  name_prefix        = local.name_prefix
+  vpc_cidr           = var.vpc_cidr
+  availability_zones = var.availability_zones
+}
+
+# IoT Core
+module "iot" {
+  source = "./modules/iot"
+
+  name_prefix = local.name_prefix
+  account_id  = local.account_id
+  region      = local.region
+}
+
+# Cognito
+module "cognito" {
+  source = "./modules/cognito"
+
+  name_prefix    = local.name_prefix
+  domain_name    = var.domain_name
+  iot_endpoint   = module.iot.iot_endpoint
+  account_id     = local.account_id
+  region         = local.region
+}
+
+# DynamoDB
+module "dynamodb" {
+  source = "./modules/dynamodb"
+
+  name_prefix = local.name_prefix
+}
+
+# TimeStream
+module "timestream" {
+  source = "./modules/timestream"
+
+  name_prefix                = local.name_prefix
+  memory_retention_hours     = var.timestream_memory_retention_hours
+  magnetic_retention_days    = var.timestream_magnetic_retention_days
+}
+
+# ECS
+module "ecs" {
+  source = "./modules/ecs"
+
+  name_prefix       = local.name_prefix
+  vpc_id            = module.networking.vpc_id
+  private_subnets   = module.networking.private_subnet_ids
+  public_subnets    = module.networking.public_subnet_ids
+  cpu               = var.ecs_cpu
+  memory            = var.ecs_memory
+  desired_count     = var.ecs_desired_count
+  iot_endpoint      = module.iot.iot_endpoint
+  timestream_database = module.timestream.database_name
+  timestream_table    = module.timestream.table_name
+  dynamodb_table_arns = module.dynamodb.table_arns
+  iot_policy_arn      = module.iot.processor_policy_arn
+  account_id          = local.account_id
+  region              = local.region
+}
+
+# Monitoring
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  name_prefix          = local.name_prefix
+  ecs_cluster_name     = module.ecs.cluster_name
+  ecs_service_name     = module.ecs.service_name
+  timestream_database  = module.timestream.database_name
+}
+
+# Local Development Resources (only for dev environment)
+module "local_dev" {
+  source = "./modules/local-dev"
+  count  = var.environment == "dev" ? 1 : 0
+
+  name_prefix = local.name_prefix
+  account_id  = local.account_id
+  region      = local.region
+}
