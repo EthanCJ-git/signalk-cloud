@@ -6,9 +6,9 @@ import com.myboat.signalk.domain.model.tenant.TenantId;
 import com.myboat.signalk.domain.model.tenant.UserId;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.DYNAMODB;
 
 @Testcontainers
 class DynamoDbOrganizationMemberRepositoryTest {
@@ -37,7 +36,7 @@ class DynamoDbOrganizationMemberRepositoryTest {
     @Container
     static final LocalStackContainer LOCALSTACK = new LocalStackContainer(
             DockerImageName.parse("localstack/localstack:3.4"))
-            .withServices(DYNAMODB);
+            .withServices("dynamodb");
 
     private static DynamoDbOrganizationMemberRepository repository;
 
@@ -49,7 +48,7 @@ class DynamoDbOrganizationMemberRepositoryTest {
     @BeforeAll
     static void setUp() {
         DynamoDbClient client = DynamoDbClient.builder()
-                .endpointOverride(LOCALSTACK.getEndpointOverride(DYNAMODB))
+                .endpointOverride(LOCALSTACK.getEndpoint())
                 .region(Region.of(LOCALSTACK.getRegion()))
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(
