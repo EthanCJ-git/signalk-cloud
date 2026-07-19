@@ -7,6 +7,7 @@ import com.myboat.signalk.domain.model.boat.BoatId;
 import com.myboat.signalk.domain.model.tenant.Feature;
 import com.myboat.signalk.domain.model.tenant.Organization;
 import com.myboat.signalk.domain.model.tenant.OrganizationMember;
+import com.myboat.signalk.domain.model.tenant.TenantId;
 import com.myboat.signalk.domain.model.tenant.UserId;
 import com.myboat.signalk.domain.port.outbound.*;
 
@@ -79,5 +80,34 @@ public class AuthorizationService {
         return organizationRepository.findByUserId(userId)
                 .map(org -> org.hasFeature(feature))
                 .orElse(false);
+    }
+
+    public void requireCanManageBoats(UserId userId, TenantId tenantId) {
+        OrganizationMember member = requireMembership(userId, tenantId);
+        if (!member.canManageBoats()) {
+            log.warn("Unauthorized boat management attempt: user {} (role {}) in tenant {}",
+                    userId, member.role(), tenantId);
+            throw new UnauthorizedAccessException(
+                    "User " + userId + " cannot manage boats for organization " + tenantId);
+        }
+    }
+
+    public void requireCanManageBilling(UserId userId) {
+        Organization org = organizationRepository.findByUserId(userId)
+                .orElseThrow(() -> new UnauthorizedAccessException("No organization found for user " + userId));
+
+        OrganizationMember member = requireMembership(userId, org.id());
+        if (!member.canManageBilling()) {
+            log.warn("Unauthorized billing management attempt: user {} (role {}) in tenant {}",
+                    userId, member.role(), org.id());
+            throw new UnauthorizedAccessException(
+                    "User " + userId + " cannot manage billing for organization " + org.id());
+        }
+    }
+
+    private OrganizationMember requireMembership(UserId userId, TenantId tenantId) {
+        return memberRepository.findByTenantIdAndUserId(tenantId, userId)
+                .orElseThrow(() -> new UnauthorizedAccessException(
+                        "User " + userId + " is not a member of organization " + tenantId));
     }
 }
