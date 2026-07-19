@@ -41,11 +41,11 @@ module "iot" {
 module "cognito" {
   source = "./modules/cognito"
 
-  name_prefix    = local.name_prefix
-  domain_name    = var.domain_name
-  iot_endpoint   = module.iot.iot_endpoint
-  account_id     = local.account_id
-  region         = local.region
+  name_prefix  = local.name_prefix
+  domain_name  = var.domain_name
+  iot_endpoint = module.iot.iot_endpoint
+  account_id   = local.account_id
+  region       = local.region
 }
 
 # DynamoDB
@@ -59,39 +59,41 @@ module "dynamodb" {
 module "timestream" {
   source = "./modules/timestream"
 
-  name_prefix                = local.name_prefix
-  memory_retention_hours     = var.timestream_memory_retention_hours
-  magnetic_retention_days    = var.timestream_magnetic_retention_days
+  name_prefix             = local.name_prefix
+  memory_retention_hours  = var.timestream_memory_retention_hours
+  magnetic_retention_days = var.timestream_magnetic_retention_days
 }
 
 # ECS
 module "ecs" {
   source = "./modules/ecs"
 
-  name_prefix       = local.name_prefix
-  vpc_id            = module.networking.vpc_id
-  private_subnets   = module.networking.private_subnet_ids
-  public_subnets    = module.networking.public_subnet_ids
-  cpu               = var.ecs_cpu
-  memory            = var.ecs_memory
-  desired_count     = var.ecs_desired_count
-  iot_endpoint      = module.iot.iot_endpoint
-  timestream_database = module.timestream.database_name
-  timestream_table    = module.timestream.table_name
-  dynamodb_table_arns = module.dynamodb.table_arns
-  iot_policy_arn      = module.iot.processor_policy_arn
-  account_id          = local.account_id
-  region              = local.region
+  name_prefix          = local.name_prefix
+  vpc_id               = module.networking.vpc_id
+  private_subnets      = module.networking.private_subnet_ids
+  public_subnets       = module.networking.public_subnet_ids
+  cpu                  = var.ecs_cpu
+  memory               = var.ecs_memory
+  desired_count        = var.ecs_desired_count
+  iot_endpoint         = module.iot.iot_endpoint
+  timestream_database  = module.timestream.database_name
+  timestream_table     = module.timestream.table_name
+  dynamodb_table_arns  = module.dynamodb.table_arns
+  iot_policy_arn       = module.iot.processor_policy_arn
+  account_id           = local.account_id
+  region               = local.region
+  cognito_user_pool_id = module.cognito.user_pool_id
+  cognito_client_id    = module.cognito.user_pool_client_id
 }
 
 # Monitoring
 module "monitoring" {
   source = "./modules/monitoring"
 
-  name_prefix          = local.name_prefix
-  ecs_cluster_name     = module.ecs.cluster_name
-  ecs_service_name     = module.ecs.service_name
-  timestream_database  = module.timestream.database_name
+  name_prefix         = local.name_prefix
+  ecs_cluster_name    = module.ecs.cluster_name
+  ecs_service_name    = module.ecs.service_name
+  timestream_database = module.timestream.database_name
 }
 
 # Local Development Resources (only for dev environment)

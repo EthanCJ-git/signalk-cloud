@@ -16,6 +16,10 @@ aws:
     database: ${AWS_TIMESTREAM_DATABASE:signalk_cloud_dev_boatdata}
     table: ${AWS_TIMESTREAM_TABLE:sensors}
 
+  cognito:
+    user-pool-id: ${COGNITO_USER_POOL_ID}
+    client-id: ${COGNITO_CLIENT_ID}
+
 logging:
   level:
     com.myboat: DEBUG

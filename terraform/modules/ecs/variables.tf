@@ -67,3 +67,13 @@ variable "region" {
   description = "AWS region"
   type        = string
 }
+
+variable "cognito_user_pool_id" {
+  description = "Cognito User Pool ID, for JWT issuer validation"
+  type        = string
+}
+
+variable "cognito_client_id" {
+  description = "Cognito User Pool web client ID, for JWT audience validation"
+  type        = string
+}

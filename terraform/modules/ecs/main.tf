@@ -223,7 +223,9 @@ resource "aws_ecs_task_definition" "main" {
         { name = "AWS_IOT_ENDPOINT", value = var.iot_endpoint },
         { name = "AWS_TIMESTREAM_DATABASE", value = var.timestream_database },
         { name = "AWS_TIMESTREAM_TABLE", value = var.timestream_table },
-        { name = "AWS_REGION", value = var.region }
+        { name = "AWS_REGION", value = var.region },
+        { name = "COGNITO_USER_POOL_ID", value = var.cognito_user_pool_id },
+        { name = "COGNITO_CLIENT_ID", value = var.cognito_client_id }
       ]
 
       portMappings = [
