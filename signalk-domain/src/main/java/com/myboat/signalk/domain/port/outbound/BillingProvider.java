@@ -4,6 +4,8 @@ import com.myboat.signalk.domain.model.billing.SubscriptionTier;
 import com.myboat.signalk.domain.model.tenant.Organization;
 
 public interface BillingProvider {
+    SubscriptionTier initialTier();
+
     String createCustomer(String email, String name, String organizationId);
 
     CheckoutSession createCheckoutSession(

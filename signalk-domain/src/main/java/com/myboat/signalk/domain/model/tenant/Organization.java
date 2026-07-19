@@ -22,11 +22,15 @@ public class Organization {
     private Instant cancelAt;
 
     public Organization(TenantId id, String name, UserId ownerUserId) {
+        this(id, name, ownerUserId, SubscriptionTier.FREE);
+    }
+
+    public Organization(TenantId id, String name, UserId ownerUserId, SubscriptionTier initialTier) {
         this.id = Objects.requireNonNull(id);
         this.name = Objects.requireNonNull(name);
         this.ownerUserId = Objects.requireNonNull(ownerUserId);
         this.createdAt = Instant.now();
-        this.tier = SubscriptionTier.FREE;
+        this.tier = Objects.requireNonNull(initialTier);
         this.status = SubscriptionStatus.ACTIVE;
     }
 

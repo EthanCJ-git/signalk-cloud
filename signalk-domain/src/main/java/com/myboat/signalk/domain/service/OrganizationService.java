@@ -29,7 +29,7 @@ public class OrganizationService {
         log.debug("Creating organization '{}' for user {}", name, ownerUserId);
 
         TenantId tenantId = TenantId.generate();
-        Organization organization = new Organization(tenantId, name, ownerUserId);
+        Organization organization = new Organization(tenantId, name, ownerUserId, billingProvider.initialTier());
 
         String billingCustomerId = billingProvider.createCustomer(ownerEmail, name, tenantId.value());
         organization.setBillingCustomerId(billingCustomerId);
