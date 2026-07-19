@@ -26,6 +26,11 @@ public class MockBillingProvider implements BillingProvider {
     private final Map<String, MockSubscription> subscriptions = new ConcurrentHashMap<>();
 
     @Override
+    public SubscriptionTier initialTier() {
+        return SubscriptionTier.FREE;
+    }
+
+    @Override
     public String createCustomer(String email, String name, String organizationId) {
         String customerId = "cus_mock_" + UUID.randomUUID().toString().substring(0, 8);
 
