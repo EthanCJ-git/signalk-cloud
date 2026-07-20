@@ -27,6 +27,12 @@ variable "availability_zones" {
   default     = ["us-east-1a", "us-east-1b"]
 }
 
+variable "single_nat_gateway" {
+  description = "Use a single NAT Gateway for all private subnets instead of one per AZ. Cuts NAT cost roughly in half at the expense of cross-AZ resilience - fine for dev, not recommended for prod."
+  type        = bool
+  default     = false
+}
+
 variable "ecs_cpu" {
   description = "CPU units for ECS task"
   type        = number

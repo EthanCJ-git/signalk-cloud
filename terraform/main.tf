@@ -26,6 +26,7 @@ module "networking" {
   name_prefix        = local.name_prefix
   vpc_cidr           = var.vpc_cidr
   availability_zones = var.availability_zones
+  single_nat_gateway = var.single_nat_gateway
 }
 
 # IoT Core
