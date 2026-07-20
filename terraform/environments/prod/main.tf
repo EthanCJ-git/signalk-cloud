@@ -22,9 +22,6 @@ module "signalk_cloud" {
   ecs_memory        = 1024
   ecs_desired_count = 2
 
-  timestream_memory_retention_hours  = 24
-  timestream_magnetic_retention_days = 365
-
   domain_name = "signalk.yourdomain.com"
 
   tags = {

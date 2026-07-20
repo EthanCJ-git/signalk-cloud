@@ -51,18 +51,6 @@ resource "aws_iam_user_policy" "local_dev" {
           "arn:aws:dynamodb:${var.region}:${var.account_id}:table/${var.name_prefix}-*/index/*"
         ]
       },
-      # TimeStream access
-      {
-        Effect = "Allow"
-        Action = [
-          "timestream:WriteRecords",
-          "timestream:DescribeEndpoints",
-          "timestream:Select",
-          "timestream:DescribeTable",
-          "timestream:DescribeDatabase"
-        ]
-        Resource = "*"
-      },
       # IoT access
       {
         Effect = "Allow"

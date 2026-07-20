@@ -52,21 +52,9 @@ variable "ecs_desired_count" {
 }
 
 variable "deploy_ecs_service" {
-  description = "Whether to deploy the ECS/Fargate service (ECR repo, ALB, task, monitoring). Set false to stand up all supporting AWS infra (networking, IoT, Cognito, DynamoDB, TimeStream) while running the app itself locally."
+  description = "Whether to deploy the ECS/Fargate service (ECR repo, ALB, task, monitoring). Set false to stand up all supporting AWS infra (networking, IoT, Cognito, DynamoDB) while running the app itself locally."
   type        = bool
   default     = true
-}
-
-variable "timestream_memory_retention_hours" {
-  description = "Hours to retain data in memory store"
-  type        = number
-  default     = 24
-}
-
-variable "timestream_magnetic_retention_days" {
-  description = "Days to retain data in magnetic store"
-  type        = number
-  default     = 365
 }
 
 variable "domain_name" {

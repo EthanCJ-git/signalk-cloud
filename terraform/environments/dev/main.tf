@@ -22,9 +22,6 @@ module "signalk_cloud" {
   ecs_memory        = 512
   ecs_desired_count = 1
 
-  timestream_memory_retention_hours  = 24
-  timestream_magnetic_retention_days = 90
-
   deploy_ecs_service = var.deploy_ecs_service
   single_nat_gateway = var.single_nat_gateway
 

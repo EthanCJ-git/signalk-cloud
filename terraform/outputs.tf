@@ -38,16 +38,6 @@ output "dynamodb_trips_table" {
   value       = module.dynamodb.trips_table_name
 }
 
-output "timestream_database" {
-  description = "TimeStream database name"
-  value       = module.timestream.database_name
-}
-
-output "timestream_table" {
-  description = "TimeStream table name"
-  value       = module.timestream.table_name
-}
-
 output "ecs_cluster_name" {
   description = "ECS cluster name"
   value       = var.deploy_ecs_service ? module.ecs[0].cluster_name : null
