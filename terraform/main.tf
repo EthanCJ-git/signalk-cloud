@@ -64,9 +64,10 @@ module "timestream" {
   magnetic_retention_days = var.timestream_magnetic_retention_days
 }
 
-# ECS
+# ECS (the deployed app itself - skip when running the app locally against real AWS infra)
 module "ecs" {
   source = "./modules/ecs"
+  count  = var.deploy_ecs_service ? 1 : 0
 
   name_prefix          = local.name_prefix
   vpc_id               = module.networking.vpc_id
@@ -86,13 +87,14 @@ module "ecs" {
   cognito_client_id    = module.cognito.user_pool_client_id
 }
 
-# Monitoring
+# Monitoring (dashboards/alarms only watch the ECS service, so gate it the same way)
 module "monitoring" {
   source = "./modules/monitoring"
+  count  = var.deploy_ecs_service ? 1 : 0
 
   name_prefix         = local.name_prefix
-  ecs_cluster_name    = module.ecs.cluster_name
-  ecs_service_name    = module.ecs.service_name
+  ecs_cluster_name    = module.ecs[0].cluster_name
+  ecs_service_name    = module.ecs[0].service_name
   timestream_database = module.timestream.database_name
 }
 

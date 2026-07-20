@@ -45,6 +45,12 @@ variable "ecs_desired_count" {
   default     = 1
 }
 
+variable "deploy_ecs_service" {
+  description = "Whether to deploy the ECS/Fargate service (ECR repo, ALB, task, monitoring). Set false to stand up all supporting AWS infra (networking, IoT, Cognito, DynamoDB, TimeStream) while running the app itself locally."
+  type        = bool
+  default     = true
+}
+
 variable "timestream_memory_retention_hours" {
   description = "Hours to retain data in memory store"
   type        = number
