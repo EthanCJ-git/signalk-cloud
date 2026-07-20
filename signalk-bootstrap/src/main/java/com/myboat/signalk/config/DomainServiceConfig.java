@@ -76,6 +76,20 @@ public class DomainServiceConfig {
     }
 
     @Bean
+    public TripService tripService(
+            LoggerFactory loggerFactory,
+            TripRepository tripRepository,
+            BoatRepository boatRepository,
+            StateStore stateStore) {
+        return new TripService(
+                loggerFactory,
+                tripRepository,
+                boatRepository,
+                stateStore
+        );
+    }
+
+    @Bean
     public AuthorizationService authorizationService(
             LoggerFactory loggerFactory,
             OrganizationRepository organizationRepository,
