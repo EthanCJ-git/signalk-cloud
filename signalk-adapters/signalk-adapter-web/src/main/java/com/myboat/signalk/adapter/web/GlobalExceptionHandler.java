@@ -31,6 +31,24 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("BOAT_LIMIT_EXCEEDED", e.getMessage()));
     }
 
+    @ExceptionHandler(TripNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTripNotFound(TripNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse("TRIP_NOT_FOUND", e.getMessage()));
+    }
+
+    @ExceptionHandler(TripAlreadyActiveException.class)
+    public ResponseEntity<ErrorResponse> handleTripAlreadyActive(TripAlreadyActiveException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("TRIP_ALREADY_ACTIVE", e.getMessage()));
+    }
+
+    @ExceptionHandler(NoActiveTripException.class)
+    public ResponseEntity<ErrorResponse> handleNoActiveTrip(NoActiveTripException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("NO_ACTIVE_TRIP", e.getMessage()));
+    }
+
     @ExceptionHandler(FeatureNotAvailableException.class)
     public ResponseEntity<ErrorResponse> handleFeatureNotAvailable(FeatureNotAvailableException e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)

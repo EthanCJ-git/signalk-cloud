@@ -65,13 +65,29 @@ public class DomainServiceConfig {
             SensorDataRepository sensorDataRepository,
             RealtimePublisher realtimePublisher,
             StateStore stateStore,
-            TrueWindCalculator trueWindCalculator) {
+            TrueWindCalculator trueWindCalculator,
+            TripService tripService) {
         return new SensorDataService(
                 loggerFactory,
                 sensorDataRepository,
                 realtimePublisher,
                 stateStore,
-                trueWindCalculator
+                trueWindCalculator,
+                tripService
+        );
+    }
+
+    @Bean
+    public TripService tripService(
+            LoggerFactory loggerFactory,
+            TripRepository tripRepository,
+            BoatRepository boatRepository,
+            StateStore stateStore) {
+        return new TripService(
+                loggerFactory,
+                tripRepository,
+                boatRepository,
+                stateStore
         );
     }
 

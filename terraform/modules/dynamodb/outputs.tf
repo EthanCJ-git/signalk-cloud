@@ -28,11 +28,22 @@ output "boats_table_arn" {
   value       = aws_dynamodb_table.boats.arn
 }
 
+output "trips_table_name" {
+  description = "Trips table name"
+  value       = aws_dynamodb_table.trips.name
+}
+
+output "trips_table_arn" {
+  description = "Trips table ARN"
+  value       = aws_dynamodb_table.trips.arn
+}
+
 output "table_arns" {
   description = "All DynamoDB table ARNs"
   value = [
     aws_dynamodb_table.organizations.arn,
     aws_dynamodb_table.organization_members.arn,
-    aws_dynamodb_table.boats.arn
+    aws_dynamodb_table.boats.arn,
+    aws_dynamodb_table.trips.arn
   ]
 }

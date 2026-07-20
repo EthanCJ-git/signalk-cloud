@@ -33,6 +33,11 @@ output "dynamodb_boats_table" {
   value       = module.dynamodb.boats_table_name
 }
 
+output "dynamodb_trips_table" {
+  description = "DynamoDB Trips table name"
+  value       = module.dynamodb.trips_table_name
+}
+
 output "timestream_database" {
   description = "TimeStream database name"
   value       = module.timestream.database_name

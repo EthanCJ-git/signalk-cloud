@@ -102,3 +102,34 @@ resource "aws_dynamodb_table" "boats" {
     Name = "${var.name_prefix}-boats"
   }
 }
+
+# Trips table
+resource "aws_dynamodb_table" "trips" {
+  name         = "${var.name_prefix}-trips"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "tripId"
+
+  attribute {
+    name = "tripId"
+    type = "S"
+  }
+
+  attribute {
+    name = "boatId"
+    type = "S"
+  }
+
+  global_secondary_index {
+    name            = "BoatIndex"
+    hash_key        = "boatId"
+    projection_type = "ALL"
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
+  tags = {
+    Name = "${var.name_prefix}-trips"
+  }
+}
