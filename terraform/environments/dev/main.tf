@@ -1,10 +1,10 @@
 terraform {
   backend "s3" {
-    bucket         = "ethan-tfstate"
-    key            = "signalk-cloud/dev/terraform.tfstate"
-    region         = "us-east-2"
-    encrypt        = true
-    dynamodb_table = "terraform-locks"
+    bucket       = "ethan-tfstate"
+    key          = "signalk-cloud/dev/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 
