@@ -4,6 +4,7 @@ import com.myboat.signalk.domain.model.boat.BoatId;
 import com.myboat.signalk.domain.model.sensor.ApparentWind;
 import com.myboat.signalk.domain.model.sensor.SensorReading;
 import com.myboat.signalk.domain.model.sensor.TrueWind;
+import com.myboat.signalk.domain.model.trip.TripId;
 import com.myboat.signalk.domain.port.outbound.*;
 
 import java.time.Duration;
@@ -15,13 +16,24 @@ import java.util.Optional;
 public class SensorDataService {
 
     private static final Duration MAX_DATA_AGE = Duration.ofSeconds(5);
+    private static final String DERIVED_SOURCE = "derived";
 
-    private static final Map<String, StoragePolicy> STORAGE_POLICIES = Map.of(
-            "navigation.position", StoragePolicy.timeOnly(Duration.ofSeconds(10)),
-            "navigation.speedOverGround", StoragePolicy.timeOnly(Duration.ofSeconds(5)),
-            "navigation.headingTrue", StoragePolicy.timeOnly(Duration.ofSeconds(5)),
-            "electrical.batteries.house.voltage", StoragePolicy.withChangeThreshold(Duration.ofMinutes(1), 0.1),
-            "environment.depth.belowTransducer", StoragePolicy.withChangeThreshold(Duration.ofSeconds(30), 0.5)
+    // Storage only ever happens while a trip is active (see SensorDataService#maybeStore);
+    // these intervals govern recording resolution during a trip, not general throttling.
+    private static final Map<String, StoragePolicy> STORAGE_POLICIES = Map.ofEntries(
+            Map.entry("navigation.position.latitude", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("navigation.position.longitude", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("navigation.speedOverGround", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("navigation.courseOverGroundTrue", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("navigation.headingTrue", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("navigation.speedThroughWater", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("environment.wind.speedApparent", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("environment.wind.angleApparent", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("environment.wind.speedTrue", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("environment.wind.angleTrueWater", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("environment.wind.directionTrue", StoragePolicy.timeOnly(Duration.ofSeconds(2))),
+            Map.entry("electrical.batteries.house.voltage", StoragePolicy.withChangeThreshold(Duration.ofMinutes(1), 0.1)),
+            Map.entry("environment.depth.belowTransducer", StoragePolicy.withChangeThreshold(Duration.ofSeconds(30), 0.5))
     );
 
     private static final StoragePolicy DEFAULT_POLICY = StoragePolicy.timeOnly(Duration.ofMinutes(5));
@@ -31,18 +43,21 @@ public class SensorDataService {
     private final RealtimePublisher realtimePublisher;
     private final StateStore stateStore;
     private final TrueWindCalculator trueWindCalculator;
+    private final TripService tripService;
 
     public SensorDataService(
             LoggerFactory loggerFactory,
             SensorDataRepository sensorDataRepository,
             RealtimePublisher realtimePublisher,
             StateStore stateStore,
-            TrueWindCalculator trueWindCalculator) {
+            TrueWindCalculator trueWindCalculator,
+            TripService tripService) {
         this.log = loggerFactory.getLogger(SensorDataService.class);
         this.sensorDataRepository = sensorDataRepository;
         this.realtimePublisher = realtimePublisher;
         this.stateStore = stateStore;
         this.trueWindCalculator = trueWindCalculator;
+        this.tripService = tripService;
     }
 
     public void processReading(SensorReading reading) {
@@ -51,11 +66,7 @@ public class SensorDataService {
 
         realtimePublisher.publishReading(reading);
         routeToCalculations(reading);
-
-        if (shouldStore(reading)) {
-            log.trace("Storing reading for path {}", reading.path());
-            sensorDataRepository.save(reading);
-        }
+        maybeStore(reading);
     }
 
     public List<SensorReading> getHistoricalData(BoatId boatId, String path, Instant from, Instant to) {
@@ -112,6 +123,29 @@ public class SensorDataService {
             log.debug("Calculated true wind for boat {}: TWS={}, TWA={}",
                     boatId, trueWind.speedMetersPerSecond(), trueWind.angleRadians());
             realtimePublisher.publishTrueWind(boatId, trueWind);
+            storeTrueWind(boatId, trueWind);
+        }
+    }
+
+    private void storeTrueWind(BoatId boatId, TrueWind trueWind) {
+        maybeStore(new SensorReading(boatId, "environment.wind.speedTrue", trueWind.timestamp(),
+                trueWind.speedMetersPerSecond(), DERIVED_SOURCE));
+        maybeStore(new SensorReading(boatId, "environment.wind.angleTrueWater", trueWind.timestamp(),
+                trueWind.angleRadians(), DERIVED_SOURCE));
+        maybeStore(new SensorReading(boatId, "environment.wind.directionTrue", trueWind.timestamp(),
+                trueWind.directionTrue(), DERIVED_SOURCE));
+    }
+
+    private void maybeStore(SensorReading reading) {
+        Optional<TripId> activeTripId = tripService.getActiveTripId(reading.boatId());
+        if (activeTripId.isEmpty()) {
+            return;
+        }
+
+        SensorReading tagged = reading.withTripId(activeTripId.get());
+        if (shouldStore(tagged)) {
+            log.trace("Storing reading for path {} under trip {}", tagged.path(), activeTripId.get());
+            sensorDataRepository.save(tagged);
         }
     }
 

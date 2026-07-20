@@ -65,13 +65,15 @@ public class DomainServiceConfig {
             SensorDataRepository sensorDataRepository,
             RealtimePublisher realtimePublisher,
             StateStore stateStore,
-            TrueWindCalculator trueWindCalculator) {
+            TrueWindCalculator trueWindCalculator,
+            TripService tripService) {
         return new SensorDataService(
                 loggerFactory,
                 sensorDataRepository,
                 realtimePublisher,
                 stateStore,
-                trueWindCalculator
+                trueWindCalculator,
+                tripService
         );
     }
 

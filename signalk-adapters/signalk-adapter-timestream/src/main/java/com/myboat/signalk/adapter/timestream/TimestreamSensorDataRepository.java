@@ -160,12 +160,15 @@ public class TimestreamSensorDataRepository implements SensorDataRepository {
     }
 
     private Record toTimestreamRecord(SensorReading reading) {
-        List<Dimension> dimensions = List.of(
+        List<Dimension> dimensions = new ArrayList<>(List.of(
                 Dimension.builder().name("boat_id").value(reading.boatId().value()).build(),
                 Dimension.builder().name("path").value(reading.path()).build(),
                 Dimension.builder().name("source").value(
                         reading.source() != null ? reading.source() : "unknown").build()
-        );
+        ));
+        if (reading.tripId() != null) {
+            dimensions.add(Dimension.builder().name("trip_id").value(reading.tripId().value()).build());
+        }
 
         return Record.builder()
                 .dimensions(dimensions)
