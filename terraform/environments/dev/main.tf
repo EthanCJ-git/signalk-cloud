@@ -1,10 +1,10 @@
 terraform {
   backend "s3" {
-    bucket         = "your-terraform-state-bucket"
-    key            = "signalk-cloud/dev/terraform.tfstate"
-    region         = "us-east-1"
-    encrypt        = true
-    dynamodb_table = "terraform-locks"
+    bucket       = "ethan-tfstate"
+    key          = "signalk-cloud/dev/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 
@@ -22,8 +22,8 @@ module "signalk_cloud" {
   ecs_memory        = 512
   ecs_desired_count = 1
 
-  timestream_memory_retention_hours  = 24
-  timestream_magnetic_retention_days = 90
+  deploy_ecs_service = var.deploy_ecs_service
+  single_nat_gateway = var.single_nat_gateway
 
   tags = {
     Environment = "dev"

@@ -38,34 +38,24 @@ output "dynamodb_trips_table" {
   value       = module.dynamodb.trips_table_name
 }
 
-output "timestream_database" {
-  description = "TimeStream database name"
-  value       = module.timestream.database_name
-}
-
-output "timestream_table" {
-  description = "TimeStream table name"
-  value       = module.timestream.table_name
-}
-
 output "ecs_cluster_name" {
   description = "ECS cluster name"
-  value       = module.ecs.cluster_name
+  value       = var.deploy_ecs_service ? module.ecs[0].cluster_name : null
 }
 
 output "ecs_service_name" {
   description = "ECS service name"
-  value       = module.ecs.service_name
+  value       = var.deploy_ecs_service ? module.ecs[0].service_name : null
 }
 
 output "ecr_repository_url" {
   description = "ECR repository URL"
-  value       = module.ecs.ecr_repository_url
+  value       = var.deploy_ecs_service ? module.ecs[0].ecr_repository_url : null
 }
 
 output "load_balancer_dns" {
   description = "Application Load Balancer DNS name"
-  value       = module.ecs.load_balancer_dns
+  value       = var.deploy_ecs_service ? module.ecs[0].load_balancer_dns : null
 }
 
 output "local_dev_credentials_secret_arn" {

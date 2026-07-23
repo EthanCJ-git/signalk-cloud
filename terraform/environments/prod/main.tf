@@ -1,8 +1,8 @@
 terraform {
   backend "s3" {
-    bucket         = "your-terraform-state-bucket"
+    bucket         = "ethan-tfstate"
     key            = "signalk-cloud/prod/terraform.tfstate"
-    region         = "us-east-1"
+    region         = "us-east-2"
     encrypt        = true
     dynamodb_table = "terraform-locks"
   }
@@ -21,9 +21,6 @@ module "signalk_cloud" {
   ecs_cpu           = 512
   ecs_memory        = 1024
   ecs_desired_count = 2
-
-  timestream_memory_retention_hours  = 24
-  timestream_magnetic_retention_days = 365
 
   domain_name = "signalk.yourdomain.com"
 

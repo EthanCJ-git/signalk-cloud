@@ -1,3 +1,5 @@
+data "aws_region" "current" {}
+
 # SNS Topic for alerts
 resource "aws_sns_topic" "alerts" {
   name = "${var.name_prefix}-alerts"

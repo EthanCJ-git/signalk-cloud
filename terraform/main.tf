@@ -26,6 +26,7 @@ module "networking" {
   name_prefix        = local.name_prefix
   vpc_cidr           = var.vpc_cidr
   availability_zones = var.availability_zones
+  single_nat_gateway = var.single_nat_gateway
 }
 
 # IoT Core
@@ -55,18 +56,10 @@ module "dynamodb" {
   name_prefix = local.name_prefix
 }
 
-# TimeStream
-module "timestream" {
-  source = "./modules/timestream"
-
-  name_prefix             = local.name_prefix
-  memory_retention_hours  = var.timestream_memory_retention_hours
-  magnetic_retention_days = var.timestream_magnetic_retention_days
-}
-
-# ECS
+# ECS (the deployed app itself - skip when running the app locally against real AWS infra)
 module "ecs" {
   source = "./modules/ecs"
+  count  = var.deploy_ecs_service ? 1 : 0
 
   name_prefix          = local.name_prefix
   vpc_id               = module.networking.vpc_id
@@ -76,8 +69,6 @@ module "ecs" {
   memory               = var.ecs_memory
   desired_count        = var.ecs_desired_count
   iot_endpoint         = module.iot.iot_endpoint
-  timestream_database  = module.timestream.database_name
-  timestream_table     = module.timestream.table_name
   dynamodb_table_arns  = module.dynamodb.table_arns
   iot_policy_arn       = module.iot.processor_policy_arn
   account_id           = local.account_id
@@ -86,14 +77,14 @@ module "ecs" {
   cognito_client_id    = module.cognito.user_pool_client_id
 }
 
-# Monitoring
+# Monitoring (dashboards/alarms only watch the ECS service, so gate it the same way)
 module "monitoring" {
   source = "./modules/monitoring"
+  count  = var.deploy_ecs_service ? 1 : 0
 
-  name_prefix         = local.name_prefix
-  ecs_cluster_name    = module.ecs.cluster_name
-  ecs_service_name    = module.ecs.service_name
-  timestream_database = module.timestream.database_name
+  name_prefix      = local.name_prefix
+  ecs_cluster_name = module.ecs[0].cluster_name
+  ecs_service_name = module.ecs[0].service_name
 }
 
 # Local Development Resources (only for dev environment)

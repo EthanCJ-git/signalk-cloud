@@ -141,23 +141,6 @@ resource "aws_iam_role_policy" "ecs_task" {
           [for arn in var.dynamodb_table_arns : "${arn}/index/*"]
         )
       },
-      # TimeStream access
-      {
-        Effect = "Allow"
-        Action = [
-          "timestream:WriteRecords",
-          "timestream:DescribeEndpoints"
-        ]
-        Resource = "*"
-      },
-      {
-        Effect = "Allow"
-        Action = [
-          "timestream:Select",
-          "timestream:DescribeTable"
-        ]
-        Resource = "arn:aws:timestream:${var.region}:${var.account_id}:database/${var.timestream_database}/table/${var.timestream_table}"
-      },
       # IoT access
       {
         Effect = "Allow"
@@ -221,8 +204,6 @@ resource "aws_ecs_task_definition" "main" {
 
       environment = [
         { name = "AWS_IOT_ENDPOINT", value = var.iot_endpoint },
-        { name = "AWS_TIMESTREAM_DATABASE", value = var.timestream_database },
-        { name = "AWS_TIMESTREAM_TABLE", value = var.timestream_table },
         { name = "AWS_REGION", value = var.region },
         { name = "COGNITO_USER_POOL_ID", value = var.cognito_user_pool_id },
         { name = "COGNITO_CLIENT_ID", value = var.cognito_client_id }
@@ -389,10 +370,8 @@ resource "aws_ecs_service" "main" {
     container_port   = 8080
   }
 
-  deployment_configuration {
-    maximum_percent         = 200
-    minimum_healthy_percent = 100
-  }
+  deployment_maximum_percent         = 200
+  deployment_minimum_healthy_percent = 100
 
   depends_on = [aws_lb_listener.http]
 

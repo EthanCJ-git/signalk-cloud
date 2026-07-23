@@ -38,16 +38,6 @@ variable "iot_endpoint" {
   type        = string
 }
 
-variable "timestream_database" {
-  description = "TimeStream database name"
-  type        = string
-}
-
-variable "timestream_table" {
-  description = "TimeStream table name"
-  type        = string
-}
-
 variable "dynamodb_table_arns" {
   description = "DynamoDB table ARNs"
   type        = list(string)

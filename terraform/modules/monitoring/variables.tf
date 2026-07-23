@@ -12,8 +12,3 @@ variable "ecs_service_name" {
   description = "ECS service name"
   type        = string
 }
-
-variable "timestream_database" {
-  description = "TimeStream database name"
-  type        = string
-}

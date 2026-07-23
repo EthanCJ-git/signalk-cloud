@@ -9,9 +9,6 @@ ecs_cpu           = 256
 ecs_memory        = 512
 ecs_desired_count = 1
 
-timestream_memory_retention_hours  = 24
-timestream_magnetic_retention_days = 90
-
 # Optional - set if you have a domain
 # domain_name = "signalk.yourdomain.com"
 

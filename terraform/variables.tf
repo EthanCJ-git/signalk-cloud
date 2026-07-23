@@ -27,6 +27,12 @@ variable "availability_zones" {
   default     = ["us-east-1a", "us-east-1b"]
 }
 
+variable "single_nat_gateway" {
+  description = "Use a single NAT Gateway for all private subnets instead of one per AZ. Cuts NAT cost roughly in half at the expense of cross-AZ resilience - fine for dev, not recommended for prod."
+  type        = bool
+  default     = false
+}
+
 variable "ecs_cpu" {
   description = "CPU units for ECS task"
   type        = number
@@ -45,16 +51,10 @@ variable "ecs_desired_count" {
   default     = 1
 }
 
-variable "timestream_memory_retention_hours" {
-  description = "Hours to retain data in memory store"
-  type        = number
-  default     = 24
-}
-
-variable "timestream_magnetic_retention_days" {
-  description = "Days to retain data in magnetic store"
-  type        = number
-  default     = 365
+variable "deploy_ecs_service" {
+  description = "Whether to deploy the ECS/Fargate service (ECR repo, ALB, task, monitoring). Set false to stand up all supporting AWS infra (networking, IoT, Cognito, DynamoDB) while running the app itself locally."
+  type        = bool
+  default     = true
 }
 
 variable "domain_name" {
