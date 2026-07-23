@@ -10,7 +10,7 @@ aws:
     root-ca-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/AmazonRootCA1.pem
     mqtt:
       endpoint: ${AWS_IOT_ENDPOINT}
-      client-id: signalk-cloud-local-${random.uuid}
+      client-id: signalk-cloud-dev-local-${random.uuid}
       certificate-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/certificate.pem
       private-key-path: ${LOCAL_DEV_CERTS_DIR:./local-dev/certs}/private-key.pem
 
